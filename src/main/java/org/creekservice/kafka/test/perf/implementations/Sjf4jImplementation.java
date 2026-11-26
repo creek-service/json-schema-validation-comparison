@@ -16,6 +16,7 @@
 package org.creekservice.kafka.test.perf.implementations;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.awt.Color;
 import java.io.IOException;
@@ -51,7 +52,7 @@ public class Sjf4jImplementation implements Implementation {
         return METADATA;
     }
 
-    private ObjectMapper objectMapper = new ObjectMapper();
+    private ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     @Override
     public JsonValidator prepare(

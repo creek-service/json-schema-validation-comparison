@@ -55,7 +55,7 @@ public class Sjf4jCompiledImplementation implements Implementation {
         return METADATA;
     }
 
-    private Sjf4j sjf4j = Sjf4j.global();
+    private Sjf4j sjf4j = Sjf4j.builder().exactNumbers(true).build();
 
     @Override
     public JsonValidator prepare(

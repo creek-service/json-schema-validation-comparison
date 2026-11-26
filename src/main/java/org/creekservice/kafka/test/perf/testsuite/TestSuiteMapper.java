@@ -25,6 +25,7 @@ public final class TestSuiteMapper {
     public static final JsonMapper MAPPER =
             JsonMapper.builder()
                     .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+                    .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
                     .addModule(new Jdk8Module())
                     .build();
 
