@@ -74,7 +74,7 @@ public class Sjf4jImplementation implements Implementation {
         for (Map.Entry<URI, String> entry : additionalSchemas.remotes().entrySet()) {
             registry.index(entry.getKey(), JsonSchema.fromJson(entry.getValue()));
         }
-        final SchemaPlan plan = jsonSchema.createPlan(registry);
+        final SchemaPlan plan = jsonSchema.formulate(registry);
 
         return new JsonValidator() {
             @Override
