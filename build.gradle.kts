@@ -34,13 +34,13 @@ repositories {
 val creekVersion = "0.5.0"
 val junitVersion = "6.1.3"
 val junitPioneerVersion = "2.3.0"
-val mockitoVersion = "5.24.0"
+val mockitoVersion = "5.25.0"
 val jmhVersion = "1.37"
 val confluentVersion = "8.3.0"
-val vertxVersion = "5.2.2"
+val vertxVersion = "5.2.3"
 
 dependencies {
-    implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.4"))
+    implementation(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
     implementation("org.openjdk.jmh:jmh-core:$jmhVersion")
     annotationProcessor("org.openjdk.jmh:jmh-generator-annprocess:$jmhVersion")
     implementation("com.fasterxml.jackson.core:jackson-databind")
@@ -64,7 +64,7 @@ dependencies {
 
     implementation("net.jimblackler.jsonschemafriend:core:0.12.5")
 
-    implementation("com.networknt:json-schema-validator:3.0.8")
+    implementation("com.networknt:json-schema-validator:3.0.9")
 
     implementation("com.qindesign:snowy-json:0.16.0")
     runtimeOnly("org.glassfish:jakarta.json:2.0.0:module")
