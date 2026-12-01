@@ -52,7 +52,8 @@ public class Sjf4jImplementation implements Implementation {
         return METADATA;
     }
 
-    private ObjectMapper objectMapper = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    private ObjectMapper objectMapper =
+            new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     @Override
     public JsonValidator prepare(
