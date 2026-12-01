@@ -5,7 +5,7 @@
      SUPPRESSION COMMENTS OR @SuppressFBWarnings(..)
     -->
     <Match>
-        <!-- Exclude generated sources   -->
+        <!-- Exclude generated sources  -->
         <Source name="~.*[\\/]build[\\/]generated[\\/]source.*" />
     </Match>
 
@@ -13,4 +13,10 @@
         <!-- Exclude generated sources   -->
         <Source name="~.*[\\/]jmh_generated[\\/].*" />
     </Match>
+
+    <Match>
+        <!-- Exclude SJF4J-generated sources -->
+        <Class name="~.*Sjf4jCompiledImplementation.*_Impl$" />
+    </Match>
+
 </FindBugsFilter>
