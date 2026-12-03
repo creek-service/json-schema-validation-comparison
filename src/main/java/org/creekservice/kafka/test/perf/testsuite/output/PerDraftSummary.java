@@ -20,6 +20,7 @@ import static java.lang.System.lineSeparator;
 import static java.util.stream.Collectors.toMap;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -104,7 +105,7 @@ public final class PerDraftSummary {
         private final Map<SchemaSpec, Table> tables;
 
         ImplTables(final JsonSchemaTestSuite.Result results) {
-            final Map<SchemaSpec, Builder> output = new TreeMap<>();
+            final Map<SchemaSpec, Builder> output = new TreeMap<>(Comparator.reverseOrder());
             results.visit(
                     (spec, result) -> output.computeIfAbsent(spec, k -> new Builder()).add(result));
 
@@ -115,7 +116,7 @@ public final class PerDraftSummary {
                                             Map.Entry::getKey,
                                             e -> e.getValue().build(),
                                             throwOnDuplicate(),
-                                            TreeMap::new));
+                                            () -> new TreeMap<SchemaSpec, Table>(Comparator.reverseOrder())));
         }
 
         public String toMarkdown() {
