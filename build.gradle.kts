@@ -145,6 +145,18 @@ tasks.register("runBenchmarks") {
     dependsOn("runValidateBenchmark", "runSerdeBenchmark")
 }
 
+tasks.register<JavaExec>("mergeValidateBenchmarkResults") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("org.creekservice.kafka.test.perf.BenchmarkResultMerger")
+    args(listOf("JsonValidateBenchmark"))
+}
+
+tasks.register<JavaExec>("mergeSerdeBenchmarkResults") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("org.creekservice.kafka.test.perf.BenchmarkResultMerger")
+    args(listOf("JsonSerdeBenchmark"))
+}
+
 val runValidateBenchmarkSmokeTest = tasks.register<JavaExec>("runValidateBenchmarkSmokeTest") {
     dependsOn(pullTask)
     classpath = sourceSets.main.get().runtimeClasspath
@@ -163,8 +175,25 @@ val runBenchmarkSmokeTest = tasks.register("runBenchmarkSmokeTest") {
 fun JavaExec.configureBenchmarkTask(benchmarkClass: String, smokeTest: Boolean) {
     mainClass.set("org.creekservice.kafka.test.perf.PerformanceMain")
 
-    outputs.file(file("docs/_includes/$benchmarkClass.json"))
-    outputs.file(file("docs/_includes/$benchmarkClass.md"))
+    val impl = findProperty("impl") as String?
+    // Defaults to post-processing (validate + markdown) unless -Pimpl is set, mirroring the
+    // CI matrix's "fragment per implementation, merged later" behaviour. Pass -PpostProcess
+    // explicitly to override, e.g. for an ad-hoc, fully self-contained run of a single impl.
+    val postProcess = (findProperty("postProcess") as String?)?.toBoolean() ?: (impl == null)
+
+    require(postProcess || impl != null) { "-PpostProcess=false requires -Pimpl to also be set" }
+
+    val outputName = if (postProcess) benchmarkClass else "${benchmarkClass}_$impl"
+
+    outputs.file(file("docs/_includes/$outputName.json"))
+    if (postProcess) {
+        outputs.file(file("docs/_includes/$outputName.md"))
+    }
+
+    if (impl != null) {
+        systemProperty("implFilter", impl)
+    }
+    systemProperty("postProcess", postProcess)
 
     // Suppress regex warnings from Joni, used by schema friend.
     errorOutput = object : java.io.OutputStream() {
