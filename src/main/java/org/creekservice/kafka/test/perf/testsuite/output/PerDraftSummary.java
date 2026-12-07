@@ -116,7 +116,9 @@ public final class PerDraftSummary {
                                             Map.Entry::getKey,
                                             e -> e.getValue().build(),
                                             throwOnDuplicate(),
-                                            () -> new TreeMap<SchemaSpec, Table>(Comparator.reverseOrder())));
+                                            () ->
+                                                    new TreeMap<SchemaSpec, Table>(
+                                                            Comparator.reverseOrder())));
         }
 
         public String toMarkdown() {
