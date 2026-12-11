@@ -21,6 +21,7 @@ import static org.creekservice.kafka.test.perf.testsuite.SchemaSpec.DRAFT_06;
 import static org.creekservice.kafka.test.perf.testsuite.SchemaSpec.DRAFT_07;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import jakarta.json.JsonReader;
@@ -63,7 +64,8 @@ public class JustifyImplementation implements Implementation {
             problems -> {
                 throw new RuntimeException(problems.toString());
             };
-    private ObjectMapper mapper = JsonMapper.builder().build();
+    private ObjectMapper mapper =
+            JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
     @Override
     public MetaData metadata() {

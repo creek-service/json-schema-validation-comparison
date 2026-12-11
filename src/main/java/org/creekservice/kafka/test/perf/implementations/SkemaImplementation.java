@@ -20,6 +20,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.creekservice.kafka.test.perf.testsuite.SchemaSpec.DRAFT_2020_12;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.github.erosb.jsonsKema.FormatValidationPolicy;
@@ -58,7 +59,8 @@ public class SkemaImplementation implements Implementation {
                     com.github.erosb.jsonsKema.Validator.class,
                     MetaData.ACTIVE_PROJECT);
 
-    private ObjectMapper mapper = JsonMapper.builder().build();
+    private ObjectMapper mapper =
+            JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
     @Override
     public MetaData metadata() {

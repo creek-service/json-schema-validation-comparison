@@ -25,6 +25,7 @@ import static org.creekservice.kafka.test.perf.testsuite.SchemaSpec.DRAFT_2020_1
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.awt.Color;
@@ -57,7 +58,8 @@ public class SchemaFriendImplementation implements Implementation {
                     net.jimblackler.jsonschemafriend.Validator.class,
                     MetaData.ACTIVE_PROJECT);
 
-    private ObjectMapper mapper = JsonMapper.builder().build();
+    private ObjectMapper mapper =
+            JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
     @Override
     public MetaData metadata() {

@@ -22,6 +22,7 @@ import static org.creekservice.kafka.test.perf.testsuite.SchemaSpec.DRAFT_07;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -69,7 +70,8 @@ public class MedeiaImplementation implements Implementation {
     private static final ValidationOptions VALIDATOR_OPTIONS =
             new ValidationOptions().withValidateSchema(false);
 
-    private ObjectMapper mapper = JsonMapper.builder().build();
+    private ObjectMapper mapper =
+            JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
     private MedeiaJacksonApi api = new MedeiaJacksonApi();
     private SchemaValidator schemaValidator =
             api.loadSchemas(
