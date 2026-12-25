@@ -15,11 +15,7 @@
  */
 package org.creekservice.kafka.test.perf.implementations;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.awt.Color;
-import java.io.IOException;
 import java.net.URI;
 import java.util.Map;
 import java.util.Set;
@@ -52,8 +48,7 @@ public class Sjf4jImplementation implements Implementation {
         return METADATA;
     }
 
-    private ObjectMapper objectMapper =
-            new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    private Sjf4j sjf4j = Sjf4j.builder().exactNumbers(true).build();
 
     @Override
     public JsonValidator prepare(
@@ -80,36 +75,23 @@ public class Sjf4jImplementation implements Implementation {
         return new JsonValidator() {
             @Override
             public void validate(final String json) {
-                try {
-                    final Object node = objectMapper.readValue(json, Object.class);
-                    plan.requireValid(node, enableFormatAssertions);
-                } catch (JsonProcessingException e) {
-                    throw new RuntimeException(e);
-                }
+                plan.requireValid(sjf4j.fromJson(json), enableFormatAssertions);
             }
 
             @Override
             public byte[] serialize(final TestModel model, final boolean validate) {
-                try {
-                    final byte[] rawBytes = objectMapper.writeValueAsBytes(model);
-                    if (validate) {
-                        plan.requireValid(model, enableFormatAssertions);
-                    }
-                    return rawBytes;
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+                final byte[] rawBytes = sjf4j.toJsonBytes(model);
+                if (validate) {
+                    plan.requireValid(model, enableFormatAssertions);
                 }
+                return rawBytes;
             }
 
             @Override
             public TestModel deserialize(final byte[] data) {
-                try {
-                    final TestModel model = objectMapper.readValue(data, TestModel.class);
-                    plan.requireValid(model, enableFormatAssertions);
-                    return model;
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                final TestModel model = sjf4j.fromJson(data, TestModel.class);
+                plan.requireValid(model, enableFormatAssertions);
+                return model;
             }
         };
     }
