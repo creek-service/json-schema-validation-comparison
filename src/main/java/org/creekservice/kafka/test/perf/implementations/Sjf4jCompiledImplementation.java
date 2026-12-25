@@ -16,7 +16,7 @@
 package org.creekservice.kafka.test.perf.implementations;
 
 import java.awt.Color;
-import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import org.creekservice.kafka.test.perf.model.TestModel;
@@ -24,16 +24,17 @@ import org.creekservice.kafka.test.perf.testsuite.AdditionalSchemas;
 import org.creekservice.kafka.test.perf.testsuite.SchemaSpec;
 import org.sjf4j.CompiledInstances;
 import org.sjf4j.Sjf4j;
-import org.sjf4j.annotation.binding.Backend;
+import org.sjf4j.annotation.Backend;
 import org.sjf4j.annotation.binding.CompiledBinder;
 import org.sjf4j.annotation.binding.Read;
 import org.sjf4j.annotation.binding.Write;
 import org.sjf4j.annotation.schema.CompiledValidator;
 import org.sjf4j.annotation.schema.ValidJsonSchema;
-import org.sjf4j.schema.JsonSchema;
+import org.sjf4j.binding.WireValue;
+import org.sjf4j.compiler.DynamicCompiler;
+import org.sjf4j.compiler.validator.DynamicStreamingValidator;
 import org.sjf4j.schema.SchemaDialect;
-import org.sjf4j.schema.SchemaPlan;
-import org.sjf4j.schema.SchemaRegistry;
+
 
 @SuppressWarnings("FieldMayBeFinal")
 public class Sjf4jCompiledImplementation implements Implementation {
@@ -64,26 +65,25 @@ public class Sjf4jCompiledImplementation implements Implementation {
             final AdditionalSchemas additionalSchemas,
             final boolean enableFormatAssertions) {
 
-        final JsonSchema jsonSchema = JsonSchema.fromJson(schema);
+        final SchemaDialect dialect = switch (spec) {
+            case DRAFT_2020_12 -> SchemaDialect.DRAFT_2020_12;
+            case DRAFT_2019_09 -> SchemaDialect.DRAFT_2019_09;
+            case DRAFT_07 -> SchemaDialect.DRAFT_07;
+            default -> throw new RuntimeException("Unsupported schema spec: " + spec);
+        };
 
-        final SchemaRegistry registry =
-                switch (spec) {
-                    case DRAFT_2020_12 -> new SchemaRegistry(SchemaDialect.DRAFT_2020_12);
-                    case DRAFT_2019_09 -> new SchemaRegistry(SchemaDialect.DRAFT_2019_09);
-                    case DRAFT_07 -> new SchemaRegistry(SchemaDialect.DRAFT_07);
-                    default -> throw new RuntimeException("Unsupported schema spec: " + spec);
-                };
+        final Map<String, WireValue> remotes = new LinkedHashMap<>();
+        additionalSchemas.remotes().forEach((uri, text) ->
+                remotes.put(uri.toString(), new WireValue(text)));
 
-        for (Map.Entry<URI, String> entry : additionalSchemas.remotes().entrySet()) {
-            registry.index(entry.getKey(), JsonSchema.fromJson(entry.getValue()));
-        }
-        final SchemaPlan plan = jsonSchema.formulate(registry);
+        final DynamicStreamingValidator validator =
+                DynamicCompiler.compileStreamingRequireValidator(schema,
+                sjf4j.toJsonString(remotes), dialect, Backend.JACKSON2, true);
 
         return new JsonValidator() {
             @Override
             public void validate(final String json) {
-                final Object node = sjf4j.fromJson(json);
-                plan.requireValid(node, enableFormatAssertions);
+                validator.requireValid(json, enableFormatAssertions);
             }
 
             @Override
