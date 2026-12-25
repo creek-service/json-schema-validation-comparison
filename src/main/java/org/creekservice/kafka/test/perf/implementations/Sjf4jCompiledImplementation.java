@@ -35,7 +35,6 @@ import org.sjf4j.compiler.DynamicCompiler;
 import org.sjf4j.compiler.validator.DynamicStreamingValidator;
 import org.sjf4j.schema.SchemaDialect;
 
-
 @SuppressWarnings("FieldMayBeFinal")
 public class Sjf4jCompiledImplementation implements Implementation {
 
@@ -65,20 +64,22 @@ public class Sjf4jCompiledImplementation implements Implementation {
             final AdditionalSchemas additionalSchemas,
             final boolean enableFormatAssertions) {
 
-        final SchemaDialect dialect = switch (spec) {
-            case DRAFT_2020_12 -> SchemaDialect.DRAFT_2020_12;
-            case DRAFT_2019_09 -> SchemaDialect.DRAFT_2019_09;
-            case DRAFT_07 -> SchemaDialect.DRAFT_07;
-            default -> throw new RuntimeException("Unsupported schema spec: " + spec);
-        };
+        final SchemaDialect dialect =
+                switch (spec) {
+                    case DRAFT_2020_12 -> SchemaDialect.DRAFT_2020_12;
+                    case DRAFT_2019_09 -> SchemaDialect.DRAFT_2019_09;
+                    case DRAFT_07 -> SchemaDialect.DRAFT_07;
+                    default -> throw new RuntimeException("Unsupported schema spec: " + spec);
+                };
 
         final Map<String, WireValue> remotes = new LinkedHashMap<>();
-        additionalSchemas.remotes().forEach((uri, text) ->
-                remotes.put(uri.toString(), new WireValue(text)));
+        additionalSchemas
+                .remotes()
+                .forEach((uri, text) -> remotes.put(uri.toString(), new WireValue(text)));
 
         final DynamicStreamingValidator validator =
-                DynamicCompiler.compileStreamingRequireValidator(schema,
-                sjf4j.toJsonString(remotes), dialect, Backend.JACKSON2, true);
+                DynamicCompiler.compileStreamingRequireValidator(
+                        schema, sjf4j.toJsonString(remotes), dialect, Backend.JACKSON2, true);
 
         return new JsonValidator() {
             @Override
