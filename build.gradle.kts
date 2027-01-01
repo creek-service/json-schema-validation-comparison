@@ -75,7 +75,7 @@ dependencies {
     implementation("com.sanctionco.jmail:jmail:2.2.2") // dev.harrel format validation
 
     implementation("org.sjf4j:sjf4j-core:1.5.3")
-    implementation("org.sjf4j:sjf4j-schema:1.5.3")
+    implementation("org.sjf4j:sjf4j-schema:1.5.5")
     annotationProcessor("org.sjf4j:sjf4j-processor:1.5.3")
     implementation("org.sjf4j:sjf4j-backend-jackson2:1.5.3")
 
