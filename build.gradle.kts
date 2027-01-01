@@ -48,7 +48,7 @@ dependencies {
     implementation("org.creekservice:creek-test-util:$creekVersion")
     implementation("org.ow2.asm:asm:9.11.1")
 
-    implementation("org.json:json:20260814")
+    implementation("org.json:json:20261213")
 
     implementation("com.worldturner.medeia:medeia-validator-jackson:1.1.1")
 
