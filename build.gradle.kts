@@ -17,7 +17,7 @@
 plugins {
     java
     `creek-common-convention`
-    id("org.ajoberstar.grgit.service") version "5.3.3"
+    id("org.ajoberstar.grgit.service") version "5.3.4"
 }
 
 repositories {
